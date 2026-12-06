@@ -1,0 +1,62 @@
+/* Fonts, token classes, and dark palette from codereport/array-box/src/theme.css.
+   The unmodified tokenizer is in syntax.js; its MIT license is in LICENSE. */
+@font-face { font-family:APL; src:url('../fonts/APL387.ttf') format('truetype'); font-display:swap; }
+@font-face { font-family:BQN; src:url('../fonts/BQN386.ttf') format('truetype'); font-display:swap; }
+@font-face { font-family:Uiua; src:url('../fonts/Uiua386.ttf') format('truetype'); font-display:swap; }
+@font-face { font-family:'JetBrains Mono'; src:url('../fonts/JetBrainsMono-Regular.ttf') format('truetype'); font-display:swap; }
+
+/* The light palette keeps the same token roles with stronger contrast on white. */
+:root {
+  --syntax-function:#00788c;
+  --syntax-modifier-monadic:#187439;
+  --syntax-modifier-dyadic:#886000;
+  --syntax-number:#7040a0;
+  --syntax-comment:#6272a4;
+  --syntax-string:#886000;
+  --syntax-char:#886000;
+  --syntax-string-incomplete:#be2525;
+  --syntax-uiua-function-monadic:var(--syntax-function);
+  --syntax-uiua-function-dyadic:var(--syntax-modifier-monadic);
+  --syntax-uiua-modifier-monadic:var(--syntax-modifier-dyadic);
+  --syntax-uiua-modifier-dyadic:#ad2474;
+}
+:root[data-theme="dark"] {
+  --syntax-function:#8BE9FD;
+  --syntax-modifier-monadic:#50FA7B;
+  --syntax-modifier-dyadic:#F1FA8C;
+  --syntax-number:#BD93F9;
+  --syntax-comment:#6272A4;
+  --syntax-string:#F1FA8C;
+  --syntax-char:#F1FA8C;
+  --syntax-string-incomplete:#FF5555;
+  --syntax-uiua-modifier-dyadic:#FF79C6;
+}
+.syntax-function { color:var(--syntax-function); }
+.syntax-modifier-monadic { color:var(--syntax-modifier-monadic); }
+.syntax-modifier-dyadic { color:var(--syntax-modifier-dyadic); }
+.syntax-number { color:var(--syntax-number); }
+.syntax-comment { color:var(--syntax-comment); }
+.syntax-string { color:var(--syntax-string); }
+.syntax-char { color:var(--syntax-char); }
+.syntax-string-incomplete { color:var(--syntax-string-incomplete); }
+.syntax-uiua-function-monadic { color:var(--syntax-uiua-function-monadic); }
+.syntax-uiua-function-dyadic { color:var(--syntax-uiua-function-dyadic); }
+.syntax-uiua-modifier-monadic { color:var(--syntax-uiua-modifier-monadic); }
+.syntax-uiua-modifier-dyadic { color:var(--syntax-uiua-modifier-dyadic); }
+.array-code { font-size:1.6em; line-height:0; font-weight:400; font-variant-ligatures:none; white-space:nowrap; }
+.array-code[data-language="apl"],.array-code[data-language="kap"],.array-code[data-language="tinyapl"] { font-family:APL,monospace; }
+.array-code[data-language="bqn"] { font-family:BQN,APL,monospace; }
+.array-code[data-language="uiua"] { font-family:Uiua,monospace; }
+.array-code[data-language="j"] { font-family:'JetBrains Mono',monospace; }
+@media print {
+  :root[data-theme] {
+    --syntax-function:#00788c;
+    --syntax-modifier-monadic:#187439;
+    --syntax-modifier-dyadic:#886000;
+    --syntax-number:#7040a0;
+    --syntax-string:#886000;
+    --syntax-char:#886000;
+    --syntax-string-incomplete:#be2525;
+    --syntax-uiua-modifier-dyadic:#ad2474;
+  }
+}

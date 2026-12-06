@@ -1,0 +1,3 @@
+Unmodified font copied from codereport/array-box/fonts/BQN386.ttf
+
+Public Domain

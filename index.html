@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="7 Years of Array Programming — a lightning talk by code_report.">
+  <title>7 Years of Array Programming</title>
+  <link rel="stylesheet" href="assets/arraybox/syntax.css">
+  <style>
+    :root { color-scheme:light; --page:#fff; --ink:#000; --muted:#555; --line:#ddd; }
+    :root[data-theme="dark"] { color-scheme:dark; --page:#171717; --ink:#f3f3f3; --muted:#bdbdbd; --line:#444; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body {
+      margin:0;
+      min-height:100svh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding-bottom:56px;
+      background:var(--page);
+      color:var(--ink);
+      font-family:Calibri,Arial,Helvetica,sans-serif;
+    }
+    a { color:inherit; text-underline-offset:.15em; }
+    button { font:inherit; cursor:pointer; }
+    button:focus-visible,a:focus-visible,textarea:focus-visible,body.overview .slide:focus-visible {
+      outline:2px solid var(--ink);
+      outline-offset:4px;
+    }
+    .stage {
+      container-type:inline-size;
+      inline-size:min(1280px,calc(100vw - 40px),calc((100svh - 80px) * 16 / 9));
+      aspect-ratio:16/9;
+      background:var(--page);
+    }
+    .slide {
+      outline:none;
+      height:100%;
+      padding:5.7cqw 7.5cqw;
+      display:flex;
+      flex-direction:column;
+      position:relative;
+    }
+    h1,h2,p { margin:0; }
+    h1,h2 { font-family:Rockwell,"DejaVu Serif",Georgia,serif; font-weight:700; line-height:1.2; }
+    h1 { font-size:6.2cqw; }
+    h2 { font-size:4.05cqw; margin-bottom:2.6cqw; }
+    .cover { align-items:center; justify-content:center; text-align:center; gap:3.2cqw; }
+    .cover .author { display:flex; align-items:center; gap:1cqw; font-size:2.5cqw; }
+    .author-logo { display:block; width:4cqw; height:4cqw; object-fit:contain; }
+    .cover-logos { display:flex; align-items:center; justify-content:center; gap:1.8cqw; }
+    .cover-logos .language-mark { width:4.8cqw; height:4.8cqw; }
+    .milestone { align-items:center; justify-content:center; text-align:center; gap:2.2cqw; }
+    .milestone h2 { font-size:4.05cqw; line-height:1.3; margin:0; white-space:nowrap; }
+    .milestone-logo { width:8cqw; height:8cqw; object-fit:contain; }
+    .milestone .subtitle { font-size:2.2cqw; }
+    .closing-slide { align-items:center; justify-content:center; text-align:center; }
+    .closing-slide h2 { margin:0; font-size:4cqw; white-space:nowrap; }
+    .closing-slide.final-slide h2 { font-size:6.2cqw; }
+    .language-slide { padding:1cqw 5.2cqw; }
+    .language-slide h2 { font-size:3.4cqw; margin-bottom:.4cqw; }
+    table { width:100%; border-collapse:collapse; font-size:2cqw; line-height:1.35; }
+    th,td { text-align:left; vertical-align:middle; padding:.62cqw 0; }
+    thead { border-bottom:1px solid var(--ink); }
+    th { padding-top:0; padding-bottom:.6cqw; font-size:1.3cqw; font-weight:400; color:var(--muted); }
+    tbody tr { border-bottom:1px solid var(--line); }
+    tbody tr:last-child { border-bottom:0; }
+    th:first-child,td:first-child { width:10%; text-align:center; }
+    th:nth-child(2),td:nth-child(2) { width:17%; text-align:center; }
+    th:nth-child(3),td:nth-child(3) { width:14%; text-align:center; font-variant-numeric:tabular-nums; }
+    th:nth-child(4),td:nth-child(4) { padding-left:1cqw; }
+    td a { text-decoration:none; }
+    td a:hover { text-decoration:underline; }
+    .language-mark { display:flex; align-items:center; justify-content:center; width:8cqw; height:3.7cqw; }
+    td .language-mark { margin-inline:auto; }
+    .language-logo { display:block; width:100%; height:100%; object-fit:contain; }
+    .language-logo.kap { filter:brightness(0); }
+    :root[data-theme="dark"] .language-logo.kap { filter:brightness(0) invert(1); }
+    :root[data-theme="dark"] .language-logo.k { filter:invert(1); }
+    :root[data-theme="dark"] .language-logo.bqn { filter:brightness(1.7); }
+    .note { margin-top:auto; padding-top:.4cqw; font-size:1cqw; line-height:1.4; color:var(--muted); }
+    .comparison-slide { padding:.75cqw 5.2cqw; }
+    .comparison-slide h2 { font-size:3cqw; margin-bottom:.4cqw; }
+    .comparison-table { table-layout:fixed; font-size:1.75cqw; }
+    .comparison-table td { padding-block:.38cqw; }
+    .comparison-table th:nth-child(2),.comparison-table td:nth-child(2) { width:18%; }
+    .comparison-table th:nth-child(n+3),.comparison-table td:nth-child(n+3) {
+      width:36%; text-align:center; padding-inline:.5cqw; font-variant-numeric:normal;
+    }
+    .part-input,.part-text { width:100%; font:inherit; font-size:1.38cqw; line-height:1.15; color:var(--ink); text-align:center; }
+    .part-input {
+      display:block; height:3.9cqw; padding:.05cqw .4cqw; resize:none;
+      border:1px solid var(--line); border-radius:3px; background:var(--page);
+    }
+    .part-input::placeholder { color:var(--muted); opacity:.65; }
+    .part-text { display:none; min-height:3.7cqw; padding:.05cqw .15cqw; white-space:pre-wrap; overflow-wrap:anywhere; align-content:center; }
+    .part-text:has(.array-code) { line-height:1.5; }
+    body.preview-notes .part-input { display:none; }
+    body.preview-notes .part-text { display:block; }
+    body.preview-notes .edit-hint { display:none; }
+    body.preview-notes:not(.overview) .reveal-content:not(.is-revealed) { visibility:hidden; opacity:0; }
+    .reveal-content.appear { animation:appear .18s ease-out both; }
+    .strength,.weakness { transition:color .18s ease-out; }
+    .show-strengths .strength { color:var(--syntax-modifier-monadic); }
+    .show-weaknesses .weakness { color:var(--syntax-string-incomplete); }
+    @keyframes appear { from { opacity:0; } to { opacity:1; } }
+    @media (prefers-reduced-motion:reduce) {
+      .reveal-content.appear { animation:none; }
+      .strength,.weakness { transition:none; }
+    }
+    .controls {
+      position:fixed;
+      bottom:12px;
+      left:50%;
+      transform:translateX(-50%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .controls button { padding:4px 6px; border:0; background:var(--page); color:inherit; }
+    .controls button:hover { color:var(--ink); text-decoration:underline; }
+    #theme[aria-pressed="true"] { font-weight:700; text-decoration:underline; }
+    .controls button:disabled { opacity:.3; cursor:default; }
+    .counter { min-width:32px; text-align:center; font-variant-numeric:tabular-nums; }
+    body.overview { align-items:flex-start; padding-top:20px; }
+    body.overview .stage {
+      inline-size:min(1280px,calc(100vw - 40px));
+      aspect-ratio:auto;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+    body.overview .slide { container-type:inline-size; height:auto; aspect-ratio:16/9; border:1px solid var(--line); cursor:pointer; }
+    body.overview .slide>* { pointer-events:none; }
+    body.overview .controls { background:var(--page); }
+    noscript { position:fixed; bottom:56px; padding:12px; background:var(--page); font-size:12px; }
+    @media (max-width:720px) {
+      body { align-items:flex-start; padding-top:16px; padding-bottom:80px; }
+      .stage { inline-size:calc(100vw - 24px); aspect-ratio:auto; }
+      .slide,.language-slide,.comparison-slide { min-height:calc(100svh - 112px); height:auto; padding:24px 18px; }
+      h1 { font-size:11cqw; }
+      h2 { font-size:7.5cqw; margin-bottom:28px; }
+      .cover { gap:28px; }
+      .cover .author { gap:12px; font-size:20px; }
+      .author-logo { width:40px; height:40px; }
+      .cover-logos { flex-wrap:wrap; gap:16px; max-width:300px; }
+      .cover-logos .language-mark { width:42px; height:42px; }
+      .milestone h2 { font-size:4.2cqw; }
+      .milestone-logo { width:72px; height:72px; }
+      .milestone .subtitle { font-size:20px; }
+      .language-slide h2 { font-size:7.5cqw; margin-bottom:28px; }
+      .comparison-slide h2 { font-size:7.5cqw; margin-bottom:28px; }
+      table { font-size:13px; }
+      th { font-size:11px; }
+      th,td { padding:18px 0; }
+      th:first-child,td:first-child { width:15%; }
+      th:nth-child(2),td:nth-child(2) { width:24%; }
+      th:nth-child(3),td:nth-child(3) { width:17%; }
+      th:nth-child(4),td:nth-child(4) { padding-left:8px; }
+      .language-mark { width:100%; max-width:72px; height:42px; }
+      .note { font-size:11px; padding-top:24px; }
+      .comparison-table { font-size:12px; }
+      .comparison-table td { padding-block:18px; }
+      .comparison-table th:first-child,.comparison-table td:first-child { width:15%; }
+      .comparison-table th:nth-child(2),.comparison-table td:nth-child(2) { width:22%; }
+      .comparison-table th:nth-child(n+3),.comparison-table td:nth-child(n+3) { width:31.5%; padding-inline:4px; }
+      .part-input,.part-text { font-size:12px; line-height:1.3; }
+      .part-input { height:74px; padding:4px; }
+      .part-text { min-height:74px; padding:4px; }
+      .controls { flex-wrap:wrap; gap:6px; width:100%; bottom:8px; padding:8px; background:var(--page); font-size:11px; }
+      body.overview .stage { grid-template-columns:1fr; }
+      body.overview .slide { aspect-ratio:auto; }
+    }
+    @media print {
+      @page { size:13.333333in 7.5in; margin:0; }
+      :root,:root[data-theme="dark"] { color-scheme:light; --page:#fff; --ink:#000; --muted:#555; --line:#ddd; }
+      html,body { display:block; margin:0; padding:0; background:#fff; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .controls,noscript { display:none !important; }
+      .stage,body.overview .stage { display:block; inline-size:13.333333in; aspect-ratio:auto; margin:0; }
+      .slide,.slide[hidden],body.overview .slide {
+        display:flex !important;
+        inline-size:13.333333in;
+        height:7.5in;
+        min-height:0;
+        aspect-ratio:auto;
+        break-after:page;
+        border:0;
+      }
+      .slide:last-child { break-after:auto; }
+      .part-input { display:none; }
+      .part-text { display:block; }
+      .edit-hint { display:none; }
+      .reveal-content { visibility:visible !important; opacity:1 !important; animation:none !important; }
+      .strength { color:var(--syntax-modifier-monadic) !important; transition:none !important; }
+      .weakness { color:var(--syntax-string-incomplete) !important; transition:none !important; }
+      :root[data-theme] .language-logo.kap { filter:brightness(0); }
+      :root[data-theme] .language-logo.k,:root[data-theme] .language-logo.bqn { filter:none; }
+      a { text-decoration:none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="7 Years of Array Programming presentation">
+    <section class="slide cover" id="slide-1" aria-labelledby="title-1">
+      <h1 id="title-1">7 Years of<br>Array Programming</h1>
+      <div class="cover-logos" role="group" aria-label="Array languages">
+        <a class="language-mark" href="https://www.jsoftware.com/papers/APLDesign1.htm" title="APL"><img class="language-logo" src="assets/logos/apl.png" alt="APL"></a>
+        <a class="language-mark" href="https://www.dyalog.com/" title="Dyalog APL"><img class="language-logo" src="assets/logos/dyalog.svg" alt="Dyalog APL"></a>
+        <a class="language-mark" href="https://www.jsoftware.com/" title="J"><img class="language-logo" src="assets/logos/j.svg" alt="J"></a>
+        <a class="language-mark" href="https://code.kx.com/q/learn/" title="K"><img class="language-logo k" src="assets/logos/k.svg" alt="K"></a>
+        <a class="language-mark" href="https://kapdemo.dhsdevelopments.com/" title="Kap"><img class="language-logo kap" src="assets/logos/kap.png" alt="Kap"></a>
+        <a class="language-mark" href="https://mlochbaum.github.io/BQN/" title="BQN"><img class="language-logo bqn" src="assets/logos/bqn.svg" alt="BQN"></a>
+        <a class="language-mark" href="https://www.uiua.org/" title="Uiua"><img class="language-logo" src="assets/logos/uiua.png" alt="Uiua"></a>
+        <a class="language-mark" href="https://tinyapl.rubenverg.com/" title="TinyAPL"><img class="language-logo" src="assets/logos/tinyapl.svg" alt="TinyAPL"></a>
+        <a class="language-mark" href="https://fixapl.jacoblockwood.net/" title="FIXAPL"><img class="language-logo" src="assets/logos/fixapl.svg" alt="FIXAPL"></a>
+      </div>
+      <p class="author"><img class="author-logo" src="assets/logos/code-report.png" alt="code_report logo"><span>code_report</span></p>
+    </section>
+
+    <section class="slide milestone" id="slide-2" aria-labelledby="title-2">
+      <img class="milestone-logo" src="assets/logos/apl.png" alt="APL">
+      <h2 id="title-2">I first tried APL on <time datetime="2019-12-09">Dec 9, 2019</time></h2>
+      <p class="subtitle">on <a href="https://tryapl.org/">TryAPL.org</a></p>
+    </section>
+
+    <section class="slide language-slide" id="slide-3" aria-labelledby="title-3">
+      <h2 id="title-3">Nine array languages</h2>
+      <table aria-labelledby="title-3">
+        <thead>
+          <tr><th scope="col">Logo</th><th scope="col">Language</th><th scope="col">Year created</th><th scope="col">Author(s) / team</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a class="language-mark" href="https://www.jsoftware.com/papers/APLDesign1.htm" title="APL"><img class="language-logo" src="assets/logos/apl.png" alt="APL"></a></td>
+            <td>APL</td>
+            <td><a href="https://www.jsoftware.com/papers/APLDesign1.htm" title="The Design of APL, by Adin Falkoff and Kenneth E. Iverson">1966</a></td>
+            <td>Kenneth E. Iverson, Adin Falkoff / IBM</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://www.dyalog.com/" title="Dyalog APL"><img class="language-logo" src="assets/logos/dyalog.svg" alt="Dyalog APL"></a></td>
+            <td>Dyalog APL</td>
+            <td><a href="https://www.dyalog.com/uploads/conference/dyalog23/materials/D02_TheRoadAhead.pdf#page=2" title="Dyalog APL version 1.0 was released on April 11, 1983">1983</a></td>
+            <td>Dyalog Ltd.</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://www.jsoftware.com/" title="J"><img class="language-logo" src="assets/logos/j.svg" alt="J"></a></td>
+            <td>J</td>
+            <td><a href="https://www.jsoftware.com/papers/remembering.htm" title="Remembering Ken Iverson, by Roger Hui">1990</a></td>
+            <td>Kenneth E. Iverson, Roger Hui</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://code.kx.com/q/learn/" title="K"><img class="language-logo k" src="assets/logos/k.svg" alt="K"></a></td>
+            <td>K</td>
+            <td><a href="https://vector.org.uk/wp-content/uploads/2022/07/VOL.10-NO.1-JULY-1993.pdf" title="Arthur Whitney's 1993 paper introducing K">1993</a></td>
+            <td>Arthur Whitney</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://kapdemo.dhsdevelopments.com/" title="Kap"><img class="language-logo kap" src="assets/logos/kap.png" alt="Kap"></a></td>
+            <td>Kap</td>
+            <td><a href="https://blog.dhsdevelopments.com/kap-introduction" title="KAP Introduction, June 5, 2020">2020</a></td>
+            <td>Elias Mårtenson</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://mlochbaum.github.io/BQN/" title="BQN"><img class="language-logo bqn" src="assets/logos/bqn.svg" alt="BQN"></a></td>
+            <td>BQN</td>
+            <td><a href="https://mlochbaum.github.io/BQN/commentary/history.html" title="BQN's development history">2020</a></td>
+            <td>Marshall Lochbaum</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://www.uiua.org/" title="Uiua"><img class="language-logo" src="assets/logos/uiua.png" alt="Uiua"></a></td>
+            <td>Uiua</td>
+            <td><a href="https://github.com/uiua-lang/uiua/commit/dc6425944e28d08c6a7c69ec4957041e9c1147e5" title="Uiua's initial commit, February 27, 2023">2023</a></td>
+            <td>Kai Schmidt</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://tinyapl.rubenverg.com/" title="TinyAPL"><img class="language-logo" src="assets/logos/tinyapl.svg" alt="TinyAPL"></a></td>
+            <td>TinyAPL</td>
+            <td><a href="https://blog.rubenverg.com/tinyapl_1_arrays" title="TinyAPL part 1, August 5, 2023">2023</a></td>
+            <td>Madeline Vergani (RubenVerg)</td>
+          </tr>
+          <tr>
+            <td><a class="language-mark" href="https://fixapl.jacoblockwood.net/" title="FIXAPL"><img class="language-logo" src="assets/logos/fixapl.svg" alt="FIXAPL"></a></td>
+            <td>FIXAPL</td>
+            <td><a href="https://github.com/Jacob-Lockwood/fixapl/commit/8995d25438ad2c50c2b5688d9c6ee1acdb9b2e58" title="FIXAPL's initial commit, April 29, 2025">2025</a></td>
+            <td>Jacob Lockwood</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">APL: 1962 notation; 1966 APL\360. Newer dates mark public development. Years link to sources.</p>
+    </section>
+
+    <section class="slide comparison-slide" id="slide-4" aria-labelledby="title-4">
+      <h2 id="title-4">Best Part / Worst Part</h2>
+      <table class="comparison-table" aria-labelledby="title-4">
+        <thead>
+          <tr><th scope="col">Logo</th><th scope="col">Language</th><th scope="col">Best Part</th><th scope="col">Worst Part</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo" src="assets/logos/dyalog.svg" alt="Dyalog APL"></span></td>
+            <td>Dyalog APL</td>
+            <td><textarea class="part-input" data-note="apl-best" rows="2" aria-label="Dyalog APL best part" placeholder="Click to add…">Large community
+(APL Challenge, Forge, Conferences, Meetups)</textarea></td>
+            <td><textarea class="part-input" data-note="apl-worst" rows="2" aria-label="Dyalog APL worst part" placeholder="Click to add…">No sort (⊂⍤⍋⍛⌷), \ (Scan) Broken, / (Replicate) Broken, ∘. (Outer Product) Glyph, ∇ Fn restrictions</textarea></td>
+          </tr>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo" src="assets/logos/j.svg" alt="J"></span></td>
+            <td>J</td>
+            <td><textarea class="part-input" data-note="j-best" rows="2" aria-label="J best part" placeholder="Click to add…">APL 2.0 - Iverson's Better APL, p:</textarea></td>
+            <td><textarea class="part-input" data-note="j-worst" rows="2" aria-label="J worst part" placeholder="Click to add…">S combinator 2-Train, ASCII Digraphs, No Symbolism</textarea></td>
+          </tr>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo k" src="assets/logos/k.svg" alt="K"></span></td>
+            <td>K</td>
+            <td><textarea class="part-input" data-note="k-best" rows="2" aria-label="K best part" placeholder="Click to add…">Speed, Predecessor to Q</textarea></td>
+            <td><textarea class="part-input" data-note="k-worst" rows="2" aria-label="K worst part" placeholder="Click to add…">Which K? (ngn/k, oK, Kona, etc)</textarea></td>
+          </tr>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo kap" src="assets/logos/kap.png" alt="Kap"></span></td>
+            <td>Kap</td>
+            <td><textarea class="part-input" data-note="kap-best" rows="2" aria-label="Kap best part" placeholder="Click to add…">Tacit Model (2-Trains + Left Bound Functions)</textarea></td>
+            <td><textarea class="part-input" data-note="kap-worst" rows="2" aria-label="Kap worst part" placeholder="Click to add…">«»</textarea></td>
+          </tr>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo bqn" src="assets/logos/bqn.svg" alt="BQN"></span></td>
+            <td>BQN</td>
+            <td><textarea class="part-input" data-note="bqn-best" rows="2" aria-label="BQN best part" placeholder="Click to add…">Everything but ...
+(Modern, Functional, Docs, Speed)</textarea></td>
+            <td><textarea class="part-input" data-note="bqn-worst" data-code-language="apl" rows="2" aria-label="BQN worst part" placeholder="Click to add…">Missing primitives (n/⊆⊂⍎⍕⊥⊤)</textarea></td>
+          </tr>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo" src="assets/logos/uiua.png" alt="Uiua"></span></td>
+            <td>Uiua</td>
+            <td><textarea class="part-input" data-note="uiua-best" rows="2" aria-label="Uiua best part" placeholder="Click to add…">Everything but...
+(Modern, Functional, Docs, No Ambivalence)</textarea></td>
+            <td><textarea class="part-input" data-note="uiua-worst" rows="2" aria-label="Uiua worst part" placeholder="Click to add…">Prefix Dyadic Functions</textarea></td>
+          </tr>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo" src="assets/logos/tinyapl.svg" alt="TinyAPL"></span></td>
+            <td>TinyAPL</td>
+            <td><textarea class="part-input" data-note="tinyapl-best" rows="2" aria-label="TinyAPL best part" placeholder="Click to add…">All the Primitives</textarea></td>
+            <td><textarea class="part-input" data-note="tinyapl-worst" rows="2" aria-label="TinyAPL worst part" placeholder="Click to add…">Slow, Scan takes Monad (+/\), Sometimes Tacit Longer than Explicit, Duplicate Glyphs</textarea></td>
+          </tr>
+          <tr>
+            <td><span class="language-mark"><img class="language-logo" src="assets/logos/fixapl.svg" alt="FIXAPL"></span></td>
+            <td>FIXAPL</td>
+            <td><textarea class="part-input" data-note="fixapl-best" rows="2" aria-label="FIXAPL best part" placeholder="Click to add…">No Ambivalence</textarea></td>
+            <td><textarea class="part-input" data-note="fixapl-worst" rows="2" aria-label="FIXAPL worst part" placeholder="Click to add…">Missing primitives, Still in development</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note edit-hint" id="notes-status" role="status">Click a box to edit. Entries save in this browser. Use Preview for a screenshot.</p>
+    </section>
+
+    <section class="slide closing-slide" id="slide-5" aria-labelledby="title-5">
+      <h2 id="title-5">The biggest mistake APLs have made...</h2>
+    </section>
+
+    <section class="slide closing-slide final-slide" id="slide-6" aria-labelledby="title-6">
+      <h2 id="title-6">Ambivalence</h2>
+    </section>
+  </main>
+
+  <nav class="controls" aria-label="Presentation controls">
+    <button id="previous" type="button" aria-label="Previous slide">←</button>
+    <span class="counter" id="counter" aria-live="polite" aria-atomic="true">1 / 6</span>
+    <button id="next" type="button" aria-label="Next slide">→</button>
+    <button id="overview" type="button" aria-pressed="false">All slides</button>
+    <button id="theme" type="button" aria-pressed="false" title="Toggle dark mode (D)">Dark mode</button>
+    <button id="fullscreen" type="button" title="Toggle fullscreen (F)">Fullscreen</button>
+  </nav>
+  <noscript><p>All slides are shown. Enable JavaScript for presentation controls.</p></noscript>
+
+  <script type="module">
+    import { escapeHtml, highlightCode, syntaxRules } from './assets/arraybox/syntax.js';
+
+    (() => {
+      const title = '7 Years of Array Programming';
+      const slides = [...document.querySelectorAll('.slide')];
+      const previous = document.getElementById('previous');
+      const next = document.getElementById('next');
+      const counter = document.getElementById('counter');
+      const overview = document.getElementById('overview');
+      const theme = document.getElementById('theme');
+      const themeKey = '7-years-array-programming-theme';
+      // The screenshot entries are now the defaults; retain the original v1 draft separately.
+      const notesKey = '7-years-array-best-worst-v2';
+      const noteInputs = [...document.querySelectorAll('.part-input')];
+      const noteTexts = [];
+      const comparisonIndex = slides.findIndex(slide => slide.id === 'slide-4');
+      const comparisonSlide = slides[comparisonIndex];
+      const comparisonSteps = noteInputs.length + 2;
+      const notesStatus = document.getElementById('notes-status');
+      let index = 0;
+      let all = false;
+      const previewing = true;
+      let comparisonStep = 0;
+
+      const emphasisRules = {
+        'k-best': { className:'strength', pattern:/\bSpeed\b/g },
+        'kap-best': { className:'strength', pattern:/Tacit Model[\s\S]*/g },
+        'bqn-best': { className:'strength', pattern:/\b(?:Modern|Functional|Speed)\b/g },
+        'uiua-best': { className:'strength', pattern:/\b(?:Modern|Functional|No Ambivalence)\b/g },
+        'fixapl-best': { className:'strength', pattern:/\bNo Ambivalence\b/g },
+        'apl-worst': { className:'weakness', pattern:/No sort|\(Scan\) Broken|\(Replicate\) Broken|Fn restrictions/gi },
+        'j-worst': { className:'weakness', pattern:/S combinator 2-Train/g },
+        'bqn-worst': { className:'weakness', pattern:/Missing primitives/g },
+        'uiua-worst': { className:'weakness', pattern:/Prefix Dyadic Functions/g },
+        'tinyapl-worst': { className:'weakness', pattern:/\bSlow\b|Sometimes Tacit Longer than Explicit/g },
+        'fixapl-worst': { className:'weakness', pattern:/Missing primitives/g }
+      };
+
+      function emphasizeNote(text, key) {
+        const rule = emphasisRules[key];
+        if (!rule) return;
+        const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) {
+          if (!walker.currentNode.parentElement.closest('code')) nodes.push(walker.currentNode);
+        }
+        for (const node of nodes) {
+          const matches = [...node.textContent.matchAll(rule.pattern)];
+          if (!matches.length) continue;
+          const fragment = document.createDocumentFragment();
+          let cursor = 0;
+          for (const match of matches) {
+            fragment.append(node.textContent.slice(cursor, match.index));
+            const span = document.createElement('span');
+            span.className = rule.className;
+            span.textContent = match[0];
+            fragment.append(span);
+            cursor = match.index + match[0].length;
+          }
+          fragment.append(node.textContent.slice(cursor));
+          node.replaceWith(fragment);
+        }
+      }
+
+      function breakAtCommas(value) {
+        let depth = 0;
+        let result = '';
+        for (let position = 0; position < value.length; position++) {
+          const character = value[position];
+          if (character === '(') depth++;
+          if (character === ')') depth = Math.max(0, depth - 1);
+          if (character === ',' && depth === 0) {
+            result += '\n';
+            while (/\s/.test(value[position + 1] || '') && position + 1 < value.length) position++;
+          } else result += character;
+        }
+        return result;
+      }
+
+      function formatNote(input) {
+        // Missing BQN primitives are quoted in APL notation, so that cell opts into APL.
+        const language = input.dataset.codeLanguage || input.dataset.note.split('-')[0];
+        const value = breakAtCommas(input.value);
+        const rules = syntaxRules[language];
+        if (!rules) return escapeHtml(value);
+        const glyphs = new Set(Object.values(rules).filter(Array.isArray).flat());
+        const digraphs = Object.values(rules.multiChar || {}).flat();
+        const fragments = /\+[\\/]+|(?:\bn\/)?[^\u0000-\u007f\s]+\.?|\bn\/|(?<![A-Za-z0-9])[A-Za-z][.:](?![A-Za-z0-9])|(?<![A-Za-z0-9])[\\/](?![A-Za-z0-9])/gu;
+        let result = '';
+        let cursor = 0;
+        for (const match of value.matchAll(fragments)) {
+          const snippet = match[0];
+          const isCode = [...snippet].some(glyph => glyphs.has(glyph)) ||
+            (language === 'j' && digraphs.includes(snippet));
+          result += escapeHtml(value.slice(cursor, match.index));
+          result += isCode ? `<code class="array-code" data-language="${language}">${highlightCode(snippet, language)}</code>` : escapeHtml(snippet);
+          cursor = match.index + snippet.length;
+        }
+        return result + escapeHtml(value.slice(cursor));
+      }
+
+      let savedNotes = {};
+      try {
+        const stored = JSON.parse(localStorage.getItem(notesKey));
+        if (stored && typeof stored === 'object' && !Array.isArray(stored)) savedNotes = stored;
+      } catch {}
+      noteInputs.forEach(input => {
+        input.spellcheck = false;
+        if (typeof savedNotes[input.dataset.note] === 'string') input.value = savedNotes[input.dataset.note];
+        if (input.dataset.note === 'apl-best') {
+          input.value = input.value.replace(/Large community[ \t]+(?=\()/, 'Large community\n');
+        }
+        if (input.dataset.note === 'apl-worst') {
+          input.value = input.value.replace(/∘\.(?!\s*\(Outer Product\))/, '∘. (Outer Product)');
+        }
+        if (['bqn-best', 'uiua-best'].includes(input.dataset.note)) {
+          input.value = input.value.replace(/(\.\.\.)[ \t]+(?=\()/, '$1\n');
+        }
+        if (input.dataset.note === 'tinyapl-worst') {
+          input.value = input.value.replace(/\b(Scan takes Monad)(?!\s*\(\+\/\\\))/, '$1 (+/\\)');
+        }
+        if (input.dataset.note === 'fixapl-worst') {
+          input.value = input.value.replace(/\bstill in development\b/, 'Still in development');
+        }
+        if (input.dataset.note === 'k-best') {
+          input.value = input.value.replace(/\bFast\b/g, 'Speed');
+        }
+        if (['uiua-best', 'fixapl-best'].includes(input.dataset.note)) {
+          input.value = input.value.replace(/\bNo ambivalence\b/gi, 'No Ambivalence');
+        }
+        const text = document.createElement('div');
+        text.className = 'part-text reveal-content';
+        text.innerHTML = formatNote(input);
+        emphasizeNote(text, input.dataset.note);
+        input.after(text);
+        noteTexts.push(text);
+        input.addEventListener('input', () => {
+          text.innerHTML = formatNote(input);
+          emphasizeNote(text, input.dataset.note);
+          try {
+            localStorage.setItem(notesKey, JSON.stringify(Object.fromEntries(noteInputs.map(field => [field.dataset.note, field.value]))));
+            notesStatus.textContent = 'Saved in this browser. Use Preview for a screenshot.';
+          } catch {
+            notesStatus.textContent = 'Browser storage is unavailable. Keep this tab open to retain your entries.';
+          }
+        });
+      });
+
+      function applyTheme(value) {
+        const selected = value === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = selected;
+        theme.setAttribute('aria-pressed', String(selected === 'dark'));
+      }
+      function toggleTheme() {
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+        try { localStorage.setItem(themeKey, document.documentElement.dataset.theme); } catch {}
+      }
+      try { applyTheme(localStorage.getItem(themeKey)); } catch { applyTheme('light'); }
+
+      function fromHash() {
+        const match = /^#slide-(\d+)$/.exec(location.hash);
+        return match ? Math.max(0, Math.min(slides.length - 1, Number(match[1]) - 1)) : 0;
+      }
+      function render(updateHash = true, animatedPart = -1) {
+        document.body.classList.toggle('overview', all);
+        document.body.classList.toggle('preview-notes', previewing);
+        comparisonSlide.classList.toggle('show-strengths', all || comparisonStep > noteTexts.length);
+        comparisonSlide.classList.toggle('show-weaknesses', all || comparisonStep > noteTexts.length + 1);
+        slides.forEach((slide, position) => {
+          slide.hidden = !all && position !== index;
+          slide.tabIndex = all ? 0 : -1;
+          slide.setAttribute('role', all ? 'button' : 'region');
+        });
+        noteTexts.forEach((text, position) => {
+          const revealed = position < comparisonStep;
+          text.classList.toggle('is-revealed', revealed);
+          text.classList.toggle('appear', position === animatedPart);
+          text.setAttribute('aria-hidden', String(!all && previewing && !revealed));
+        });
+        previous.disabled = index === 0 && !all;
+        next.disabled = index === slides.length - 1 && !all;
+        counter.textContent = `${index + 1} / ${slides.length}`;
+        overview.textContent = all ? 'Present' : 'All slides';
+        overview.setAttribute('aria-pressed', String(all));
+        document.title = index === 0 ? title : title + ' — ' + slides[index].querySelector('h1,h2').textContent.replace(/\s+/g, ' ').trim();
+        if (updateHash) history.replaceState(null, '', `#slide-${index + 1}`);
+      }
+      function go(position) {
+        const target = Math.max(0, Math.min(slides.length - 1, position));
+        if (target === comparisonIndex && (target !== index || all)) {
+          comparisonStep = !all && target < index ? comparisonSteps : 0;
+        }
+        index = target;
+        all = false;
+        render();
+        window.scrollTo(0, 0);
+      }
+      function advance() {
+        if (!all && previewing && index === comparisonIndex && comparisonStep < comparisonSteps) {
+          const animatedPart = comparisonStep < noteTexts.length ? comparisonStep : -1;
+          comparisonStep++;
+          render(true, animatedPart);
+        } else go(index + 1);
+      }
+      function retreat() {
+        if (!all && previewing && index === comparisonIndex && comparisonStep > 0) {
+          comparisonStep--;
+          render();
+        } else go(index - 1);
+      }
+      async function fullscreen() {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen();
+        } catch { counter.textContent = 'Fullscreen unavailable'; }
+      }
+
+      previous.addEventListener('click', retreat);
+      next.addEventListener('click', advance);
+      overview.addEventListener('click', () => { all = !all; render(); });
+      theme.addEventListener('click', toggleTheme);
+      document.getElementById('fullscreen').addEventListener('click', fullscreen);
+      slides.forEach((slide, position) => {
+        slide.addEventListener('click', () => { if (all) go(position); });
+        slide.addEventListener('keydown', event => {
+          if (all && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            event.stopPropagation();
+            go(position);
+          }
+        });
+      });
+      window.addEventListener('hashchange', () => go(fromHash()));
+      window.addEventListener('beforeprint', () => { document.title = title; });
+      window.addEventListener('afterprint', () => render(false));
+      window.addEventListener('keydown', event => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+            event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+        if (['ArrowRight', 'PageDown'].includes(event.key) || (event.key === ' ' && event.target === document.body)) {
+          event.preventDefault(); advance();
+        } else if (['ArrowLeft', 'PageUp'].includes(event.key)) {
+          event.preventDefault(); retreat();
+        } else if (event.key === 'Home') {
+          event.preventDefault(); go(0);
+        } else if (event.key === 'End') {
+          event.preventDefault(); go(slides.length - 1);
+        } else if (event.key.toLowerCase() === 'f') fullscreen();
+        else if (event.key.toLowerCase() === 'p') window.print();
+        else if (event.key.toLowerCase() === 'd') toggleTheme();
+        else if (event.key === 'Escape' && all) { all = false; render(); }
+      });
+      index = fromHash();
+      render();
+    })();
+  </script>
+</body>
+</html>

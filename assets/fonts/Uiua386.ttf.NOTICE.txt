@@ -1,0 +1,3 @@
+Unmodified font copied from codereport/array-box/fonts/Uiua386.ttf
+
+Copyright 2023 Giftpflanze
